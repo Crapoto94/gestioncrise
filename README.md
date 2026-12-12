@@ -56,8 +56,9 @@ apparaît : on y liste les adresses impactées, et la synthèse (verdict,
 score, signaux détectés, synthèse IA déjà générée) est récupérée
 automatiquement depuis l'application **Analyse Mail**
 (`backend/services/analyseMail.js`, endpoints `GET /api/v1/boites`,
-`GET /api/v1/boites/<id>`, `GET /api/v1/monitored-mailboxes` — clé
-`X-API-Key` dans `ANALYSEMAIL_API_KEY`). Le filtrage par adresse est
+`GET /api/v1/boites/<id>`, `GET /api/v1/monitored-mailboxes`, appelés via
+le relais de l'APM `/api/v1/analyse-mail/…` avec la clé `APM_API_KEY`, droits
+`analysemail_read` et `analysemail_write`). Le filtrage par adresse est
 refait côté client même si le serveur le supporte déjà, pour ne jamais
 attribuer par erreur les signaux d'une autre boîte.
 

@@ -2,13 +2,18 @@
 // analyse de compromission, utile pour qualifier automatiquement les crises
 // de type compromission_mail/phishing (cf. 02_REFERENTIELS_ET_APIS.md et
 // 04_GESTION_DES_CRISES.md). Endpoints confirmés dans app.py de cette
-// application (routes /api/v1/*, authentification par en-tête X-API-Key).
+// application (routes /api/v1/*).
+//
+// Appels faits via l'API Ville (APM) : relais /api/v1/analyse-mail/*, avec la
+// seule clé APM de PGC (droits analysemail_read et analysemail_write). Plus de
+// clé Analyse Mail propre à PGC. Le relais accepte les chemins /api/v1/... tels
+// quels. ANALYSEMAIL_API_URL ne sert plus qu'aux liens vers l'interface web.
 const { createServiceClient, isReachable } = require('./httpClient');
 
-const ANALYSEMAIL_URL = process.env.ANALYSEMAIL_API_URL;
-const ANALYSEMAIL_KEY = process.env.ANALYSEMAIL_API_KEY;
+const APM_URL = (process.env.APM_API_URL || '').replace(/\/+$/, '');
+const RELAIS_URL = APM_URL ? `${APM_URL}/api/v1/analyse-mail` : '';
 
-const client = createServiceClient({ baseURL: ANALYSEMAIL_URL, headers: { 'X-API-Key': ANALYSEMAIL_KEY } });
+const client = createServiceClient({ baseURL: RELAIS_URL, headers: { 'X-API-KEY': process.env.APM_API_KEY } });
 
 function unwrap(promise, label) {
   return promise.then((r) => r.data).catch((err) => {
@@ -130,7 +135,7 @@ async function getSyntheseForEmail(email) {
 }
 
 async function ping() {
-  if (!ANALYSEMAIL_URL) return { ok: false, detail: 'ANALYSEMAIL_API_URL non configurée' };
+  if (!RELAIS_URL) return { ok: false, detail: 'APM_API_URL non configurée (relais Analyse Mail)' };
   try {
     await client.get('/api/v1/health', { timeout: 3000 });
     return { ok: true };
